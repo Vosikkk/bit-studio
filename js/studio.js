@@ -27,7 +27,22 @@ function updatePrompt() {
   el('status').textContent = '';
 }
 
+let coverFormat = 'json';
+function updateCover() {
+  const image = el('cover');
+  image.src = 'assets/' + subject.id + '/' + coverFormat + '_01.webp';
+  image.alt = subject.name + ', ' + coverFormat.toUpperCase() + ' run 01';
+  el('cover-label').textContent = subject.label + ' / run 01';
+}
+for (const key of ['json', 'text']) {
+  const button = choice(el('cover-formats'), key === 'json' ? 'JSON' : 'Text', () => {
+    coverFormat = key;
+    updateCover();
+  });
+  button.setAttribute('aria-pressed', String(key === coverFormat));
+}
 function showFrames() {
+  updateCover();
   el('subject-name').textContent = subject.name;
   el('frames').replaceChildren();
   for (const key of ['json', 'text']) {

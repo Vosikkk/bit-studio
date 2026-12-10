@@ -7,7 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '../..');
 const matrix = JSON.parse(fs.readFileSync(path.join(__dirname, 'prompts_matrix.json')));
-const python = JSON.parse(execFileSync('python3', ['-B', '-c', `
+const python = JSON.parse(execFileSync(process.env.EXP01_PYTHON || 'python3', ['-B', '-c', `
 import json, generate_prompts as g
 print(json.dumps([[g.to_json_prompt(g.STYLE_DNA, s), g.to_plain_text_prompt(g.STYLE_DNA, s)] for s in g.SUBJECTS]))
 `], { cwd: __dirname }));
@@ -19,6 +19,9 @@ const actual = vm.runInContext(`subjects.map(subject => {
   const prompt = buildPrompt(subject, originalAccent, industrialStyle);
   return ['json','text'].map(format => [formatPrompt(prompt, format), archivedPrompts[subject.id][format]]);
 })`, context);
+assert.equal(matrix.subjects.length, 3);
+assert.equal(python.length, 3);
+assert.equal(actual.length, 3);
 matrix.subjects.forEach((subject, i) => {
   ['json', 'text'].forEach((format, j) => {
     const expected = subject[format + '_prompt'];

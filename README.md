@@ -16,14 +16,24 @@ Run `python3 scripts/build_webp.py` with cwebp 1.6.0 on PATH. It reads the origi
 
 [EXP-01](research/exp-01/) includes the original JPEGs, Python prompt generator, evaluation scripts, prompt matrix, bounding boxes and CSV results. The gallery serves WebP copies. The generator's output directory was made relative for portability.
 
-From the repository root, run `node research/exp-01/verify.cjs` with Python 3 on PATH to compare the Python generators, both JS exporters and all archived prompts against the saved matrix byte for byte.
+### Verify EXP-01 from a clean clone
 
-To rerun the image analysis in an isolated Python environment, install `research/exp-01/requirements.txt`, then run:
+From the repository root, run:
 
-    python research/exp-01/generate_prompts.py
-    python research/exp-01/evaluate.py
-    python research/exp-01/composition_eval.py
+```sh
+python3 scripts/verify_exp01.py
+```
 
-The last script reuses the supplied 18 manual annotations. The analysis recomputes palette and composition statistics; the six-key count is a separate visual inspection. The archived experiment does not identify the model version or generation seed. Reanalysis of the images and regeneration of identical pixels are different tasks.
+Use Python with venv and pip, Node.js on PATH, and access to the pinned Python packages. The clean-clone audit used Python 3.15.2 and Node.js 26.7.0. The command creates a temporary environment, installs [the analysis dependencies](research/exp-01/requirements.txt), and runs the original research scripts. A successful run ends with `PASS`. A failed check returns a nonzero exit code. All generated files stay in the temporary directory.
+
+| Check | Clean-clone result at [a14c03b](https://github.com/Vosikkk/bit-studio/tree/a14c03b/research/exp-01) |
+| --- | --- |
+| Recorder, tamper and macropad, each in JSON and Text | All six Python exports, JS exports and archived prompts matched the published matrix exactly. The regenerated matrix also matched byte for byte. |
+| Palette analysis from the 18 original JPEGs | `image_metrics.csv`, `pairwise_drift.csv` and `color_consistency.csv` matched byte for byte. |
+| Composition analysis from the 18 annotated product bounds | `composition_pairs.csv` and `composition_summary.csv` matched byte for byte. |
+
+**Manual input.** [bounding_boxes.csv](research/exp-01/results/bounding_boxes.csv) records one hand-drawn product box per JPEG. The command checks that the annotations cover all 18 images and uses them as input to the composition analysis. The five derived CSVs are generated in an initially empty results directory containing only that annotation file.
+
+The six-key count is a separate visual inspection. The archived experiment does not identify the generation model version or seed. This check reproduces the analysis of the archived images.
 
 Source code is available under the MIT license. Images are provided separately for viewing and inspecting this experiment.

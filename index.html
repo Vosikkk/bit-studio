@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#101112"><title>bit. Studio — JSON vs Text</title>
 <link rel="stylesheet" href="styles.css">
 <script defer src="data/industrial.js"></script><script defer src="data/subjects.js"></script>
-<script defer src="data/exp-01-prompts.js"></script><script defer src="js/prompts.js"></script><script defer src="js/studio.js"></script>
+<script defer src="data/exp-01-prompts.js"></script><script defer src="js/prompts.js"></script><script defer src="js/editor.js"></script><script defer src="js/studio.js"></script>
 </head>
 <body>
 <header><a class="brand" href="#study">bit<span>.</span> <em>/ Studio</em></a><nav aria-label="Page sections"><a href="#compare">Compare</a><a href="#editor">Prompt editor</a><a class="source" href="https://github.com/Vosikkk/bit-studio">GitHub ↗</a></nav></header>
@@ -17,13 +17,20 @@
     <div class="exposure"><span id="cover-label"></span><div class="tabs" id="cover-formats" role="group" aria-label="Cover image format"></div></div>
     <div class="hero-copy"><p class="eyebrow">EXP–01 &nbsp;/&nbsp; IMAGE STUDY</p><h1 id="study-title">JSON vs Text<span>.</span></h1>
       <p>Same subject, same instructions. How much does the frame change when you switch the prompt format?</p>
-      <a class="primary" href="#compare">Compare the frames <span>↓</span></a>
+      <a class="primary" href="#compare">Compare the frames <span>↓</span></a> <a class="editor-entry" href="#editor">Create a prompt ↗</a>
     </div>
     <div class="subject"><h2>Subject</h2><div id="subjects" class="tabs" role="group" aria-label="Subject"></div></div>
   </div>
 </section>
 <section class="comparison" id="compare" aria-labelledby="subject-name"><p class="eyebrow">01 &nbsp;/&nbsp; Frame comparison</p><h2 id="subject-name"></h2><p class="guide">Select a run to compare frames. Click a frame to inspect its original prompt.</p><div class="pair" id="frames"></div></section>
-<section id="editor" class="workbench"><aside><p class="eyebrow">02 &nbsp;/&nbsp; Visual style DNA</p><h2>Industrial Studio<span>.</span></h2><dl><dt>Camera</dt><dd>85mm macro · f/4 · 30°</dd><dt>Lighting</dt><dd>Upper-left softbox · 5200K</dd><dt>Materials</dt><dd>Anodized aluminum, brushed titanium</dd></dl><div class="accent-title"><label for="accent">Accent color</label><button id="reset">Reset</button></div><div class="color"><input type="color" id="accent" value="#ff3b26"><output for="accent" id="hex"></output></div><p class="note">Accent edits apply to your prompt. The frames above are the original exposures.</p></aside>
-<section class="export"><p class="eyebrow"><span id="provenance" aria-live="polite"></span></p><h2>Prompt editor<span>.</span></h2><div class="toolbar"><div id="formats" class="tabs" role="group" aria-label="Prompt format"></div><span id="status" role="status"></span><button id="copy">Copy prompt</button></div><textarea id="prompt" aria-describedby="provenance" aria-label="Current prompt" readonly spellcheck="false"></textarea></section></section>
-</main>
+<section id="editor" class="workbench"><aside><p class="eyebrow">02 &nbsp;/&nbsp; Visual style DNA</p><h2>Style editor<span>.</span></h2><label for="draft-subject">Draft subject</label><select id="draft-subject"></select>
+<div id="custom-fields" hidden><label for="object">Describe your subject</label><input id="object" placeholder="Over-ear studio headphones"><label for="details">Details · one per line</label><textarea id="details" placeholder="A small {accent} dial on the right earcup"></textarea><p class="note">Use {body}, {metal}, {neutral} or {accent} to pick up the preset.</p></div>
+<div id="dna-fields"></div>
+<fieldset><legend>Style presets</legend><label for="preset-name">Preset name</label><input id="preset-name" placeholder="My studio style"><button id="save-preset">Save locally</button>
+<label for="presets">Available presets</label><select id="presets"></select><button id="load-preset">Apply preset</button>
+<button id="download">Export JSON</button><label for="import">Import preset JSON</label><input id="import" type="file" accept=".json,application/json"><p class="note">Locked values stay fixed when applying or importing a preset.</p><p id="preset-status" role="status"></p></fieldset></aside>
+<section class="export"><p class="eyebrow"><span id="provenance" aria-live="polite"></span></p><h2>Prompt editor<span>.</span></h2><button id="resume" hidden>Return to my draft</button><div class="toolbar"><div id="formats" class="tabs" role="group" aria-label="Prompt format"></div><span id="status" role="status"></span><button id="copy">Copy prompt</button></div><textarea id="prompt" aria-describedby="provenance" aria-label="Current prompt" readonly spellcheck="false"></textarea></section></section>
+<section class="comparison" id="method"><p class="eyebrow">EXP–01 / Method</p><h2>What changed across runs?</h2><p>Three subjects, two prompt formats and three runs per format produced 18 images. Both formats specified the same subject details, square frame, 85mm macro lens, f/4, 30° view and 5200K key light. These are prompt instructions. The archived files do not record the generation model, seed or sampler settings.</p>
+<p>On the macropad, count the six keycaps separately from the rotary encoder. JSON met the six-key requirement in 3/3 frames; Text met it in 1/3. This is a visual count for one subject. Palette drift (CIEDE2000) and changes in manually marked product bounds were measured separately. Mean palette drift for the macropad was 1.71 ΔE for JSON and 2.55 for Text. For the recorder it was 4.00 and 3.09 respectively. Three runs per condition support a comparison of these frames only.</p>
+<p>The editor reuses that experiment’s two exporters so you can hold the style fixed, change the object and try both formats. <a href="https://github.com/Vosikkk/bit-studio/tree/main/research/exp-01">Inspect the prompts, source images, scripts and results ↗</a></p></section></main>
 </body></html>

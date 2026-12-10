@@ -1,9 +1,25 @@
 # bit. Studio
 
-Static image prompt editor for EXP-01. Open index.html locally or serve the repository root on GitHub Pages.
+[Open the editor](https://vosikkk.github.io/bit-studio/#editor) or open index.html locally. This static site runs entirely in the browser.
 
-Compare three archived JSON and three plain-text generations for each subject. Changing the accent updates both the palette and the relevant subject detail. Reset restores the original prompt. Images are WebP copies of the original experiment frames.
+Choose **My own subject**, describe the object, and optionally add one detail per line. Use role markers such as `{accent}` and `{metal}` to apply the active style to a part. Both JSON and Text are generated from the same resolved description. Copy the active format.
 
-The industrial preset and subject catalog are in data/. Each subject supplies its object, details, and an asset directory containing json_01.webp through json_03.webp and text_01.webp through text_03.webp. Subject details use {accent} where the editable palette role applies. js/prompts.js resolves those roles before serializing either format. js/studio.js manages the interface.
+Edit palette and materials, lighting, camera or scene. A checked **Lock** protects that field from editing and from an applied preset. Save a named style in this browser, or export/import its values and locks as a JSON file. Saving again under the same name updates the local preset. Subject descriptions stay separate from preset files.
 
-Code license: MIT (see LICENSE). Experiment images are provided separately for viewing in this demo.
+The gallery contains the 18 EXP-01 frames. Clicking a frame opens its archived prompt. **Return to my draft** restores the current editing session, including its subject, format and style. Drafts last for the page session. Saved presets persist across visits when browser storage is available.
+
+## Research
+
+[EXP-01](research/exp-01/) includes the original JPEGs, Python prompt generator, evaluation scripts, prompt matrix, bounding boxes and CSV results. The gallery serves WebP copies. The generator's output directory was made relative for portability.
+
+From the repository root, run `node research/exp-01/verify.cjs` with Python 3 on PATH to compare the Python generators, both JS exporters and all archived prompts against the saved matrix byte for byte.
+
+To rerun the image analysis in an isolated Python environment, install `research/exp-01/requirements.txt`, then run:
+
+    python research/exp-01/generate_prompts.py
+    python research/exp-01/evaluate.py
+    python research/exp-01/composition_eval.py
+
+The last script reuses the supplied 18 manual annotations. The analysis recomputes palette and composition statistics; the six-key count is a separate visual inspection. The archived experiment does not identify the model version or generation seed. Reanalysis of the images and regeneration of identical pixels are different tasks.
+
+Source code is available under the MIT license. Images are provided separately for viewing and inspecting this experiment.

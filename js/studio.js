@@ -1,6 +1,7 @@
 const el = id => document.getElementById(id);
 let subject = subjects[0];
-let accent = originalAccent;
+let archiveMode = false;
+let draftFormat = 'json';
 let format = 'json';
 const runsByFormat = { json: '01', text: '01' };
 
@@ -22,21 +23,22 @@ function select(group, active) {
 }
 
 function updatePrompt() {
-  const original = accent === originalAccent;
+  const activeFormat = archiveMode ? format : draftFormat;
+  const draft = readDraft();
   const source = subject.label + ' / ' + format.toUpperCase() + ' / run ' + runsByFormat[format];
-  el('provenance').textContent = (original ? 'Original EXP–01 · ' : 'Your version · Based on ') + source;
-  el('prompt').value = original ? archivedPrompts[subject.id][format]
-    : formatPrompt(buildPrompt(subject, accent, industrialStyle), format);
-  el('accent').value = accent;
-  select(el('formats'), el('formats').querySelector('[data-format="' + format + '"]'));
-  el('hex').value = accent;
-  el('reset').disabled = accent === originalAccent;
+  el('provenance').textContent = archiveMode ? 'Original EXP–01 · ' + source : 'Your draft';
+  el('resume').hidden = !archiveMode;
+  el('prompt').value = archiveMode ? archivedPrompts[subject.id][format]
+    : draft ? formatPrompt(draft, activeFormat) : '';
+  el('prompt').placeholder = 'Complete your subject and style fields to create a prompt.';
+  el('copy').disabled = !el('prompt').value;
+  select(el('formats'), el('formats').querySelector('[data-format="' + activeFormat + '"]'));
   el('status').textContent = '';
 }
 
 function openFrame(key, run) {
   format = key;
-  accent = originalAccent;
+  archiveMode = true;
   runsByFormat[key] = run;
   showFrames();
   updatePrompt();
@@ -93,7 +95,7 @@ function showFrames() {
       const button = choice(runs, run, () => {
         runsByFormat[key] = run;
         format = key;
-        accent = originalAccent;
+        archiveMode = true;
         show();
         updatePrompt();
       });
@@ -110,6 +112,7 @@ function showFrames() {
 for (const item of subjects) {
   const button = choice(el('subjects'), item.label, () => {
     subject = item;
+    archiveMode = true;
     runsByFormat.json = runsByFormat.text = '01';
     showFrames();
     updatePrompt();
@@ -118,21 +121,19 @@ for (const item of subjects) {
 }
 for (const key of ['json','text']) {
   const button = choice(el('formats'), key === 'json' ? 'JSON' : 'Text', () => {
-    format = key;
+    if (archiveMode) format = key;
+    else draftFormat = key;
     updatePrompt();
   });
   button.dataset.format = key;
   button.setAttribute('aria-pressed', String(key === format));
 }
-el('accent').oninput = event => {
-  accent = event.target.value.toUpperCase();
+function resumeDraft() {
+  archiveMode = false;
   updatePrompt();
-};
-el('reset').onclick = () => {
-  accent = originalAccent;
-  el('accent').value = accent;
-  updatePrompt();
-};
+}
+const readDraft = initEditor(resumeDraft);
+el('resume').onclick = resumeDraft;
 el('copy').onclick = async () => {
   try {
     await navigator.clipboard.writeText(el('prompt').value);

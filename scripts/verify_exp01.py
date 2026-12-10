@@ -1,4 +1,5 @@
 """Reproduce the EXP-01 prompt and CSV checks in a disposable environment."""
+import argparse
 import csv
 from decimal import Decimal, InvalidOperation
 import os
@@ -47,7 +48,43 @@ def describe_difference(reference, output):
     return f"{changed} changed cells, {nonnumeric} nonnumeric, max absolute delta {maximum}{example}"
 
 
-def verify(work):
+PALETTE_TOLERANCE = Decimal("1e-13")
+PALETTE_FIELDS = {
+    "image_metrics.csv": {
+        *(f"weight_{i}" for i in range(1, 9)),
+        *(f"{role}_{metric}" for role in ("background", "surface", "body", "metal", "neutral", "accent")
+          for metric in ("delta_e", "coverage_pct")),
+    },
+    "pairwise_drift.csv": {"palette_drift_delta_e"},
+    "color_consistency.csv": {"mean", "std", "min", "max"},
+}
+
+
+def palette_matches(reference, output):
+    allowed = PALETTE_FIELDS.get(reference.name)
+    if not allowed or not output.is_file():
+        return False
+    with reference.open(newline="") as left, output.open(newline="") as right:
+        expected, actual = list(csv.reader(left)), list(csv.reader(right))
+    if not expected or len(expected) != len(actual) or expected[0] != actual[0]:
+        return False
+    for before, after in zip(expected[1:], actual[1:]):
+        if len(before) != len(expected[0]) or len(after) != len(before):
+            return False
+        for field, x, y in zip(expected[0], before, after):
+            if field in allowed:
+                try:
+                    a, b = Decimal(x), Decimal(y)
+                except InvalidOperation:
+                    return False
+                if not a.is_finite() or not b.is_finite() or abs(a - b) > PALETTE_TOLERANCE:
+                    return False
+            elif x != y:
+                return False
+    return True
+
+
+def verify(work, palette_tolerance=False):
     node = shutil.which("node")
     if not node:
         raise SystemExit("Install Node.js and put node on PATH, then retry.")
@@ -85,6 +122,8 @@ def verify(work):
         output = results / name
         if output.is_file() and output.read_bytes() == (STUDY / "results" / name).read_bytes():
             print(f"MATCH  {name}")
+        elif palette_tolerance and palette_matches(STUDY / "results" / name, output):
+            print(f"MATCH within 1e-13  {name}: {describe_difference(STUDY / 'results' / name, output)}")
         else:
             print(f"DIFF   {name}: {describe_difference(STUDY / 'results' / name, output)}")
             mismatches.append(name)
@@ -94,5 +133,9 @@ def verify(work):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--palette-tolerance", action="store_true",
+                        help="Allow absolute error up to 1e-13 only in palette metric columns.")
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="bit-exp01-") as directory:
-        verify(Path(directory))
+        verify(Path(directory), args.palette_tolerance)

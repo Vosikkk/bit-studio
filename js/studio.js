@@ -2,6 +2,7 @@ const el = id => document.getElementById(id);
 let subject = subjects[0];
 let accent = originalAccent;
 let format = 'json';
+const runsByFormat = { json: '01', text: '01' };
 
 function choice(parent, label, action) {
   const button = document.createElement('button');
@@ -21,11 +22,31 @@ function select(group, active) {
 }
 
 function updatePrompt() {
-  el('prompt').value = formatPrompt(buildPrompt(subject, accent, industrialStyle), format);
+  const original = accent === originalAccent;
+  const source = subject.label + ' / ' + format.toUpperCase() + ' / run ' + runsByFormat[format];
+  el('provenance').textContent = (original ? 'Original EXP–01 · ' : 'Your version · Based on ') + source;
+  el('prompt').value = original ? archivedPrompts[subject.id][format]
+    : formatPrompt(buildPrompt(subject, accent, industrialStyle), format);
+  el('accent').value = accent;
+  select(el('formats'), el('formats').querySelector('[data-format="' + format + '"]'));
   el('hex').value = accent;
   el('reset').disabled = accent === originalAccent;
   el('status').textContent = '';
 }
+
+function openFrame(key, run) {
+  format = key;
+  accent = originalAccent;
+  runsByFormat[key] = run;
+  showFrames();
+  updatePrompt();
+  el('prompt').focus({ preventScroll: true });
+  el('prompt').scrollIntoView({ block: 'center' });
+}
+el('cover-link').onclick = event => {
+  event.preventDefault();
+  openFrame(coverFormat, '01');
+};
 
 let coverFormat = 'json';
 function updateCover() {
@@ -49,6 +70,13 @@ function showFrames() {
     const label = key === 'json' ? 'JSON' : 'Text';
     const figure = document.createElement('figure');
     const img = document.createElement('img');
+    const link = document.createElement('a');
+    link.href = '#prompt';
+    link.onclick = event => {
+      event.preventDefault();
+      openFrame(key, runsByFormat[key]);
+    };
+    link.append(img);
     const caption = document.createElement('figcaption');
     const title = document.createElement('strong');
     title.textContent = label;
@@ -59,15 +87,22 @@ function showFrames() {
     for (const run of ['01','02','03']) {
       const show = () => {
         img.src = 'assets/' + subject.id + '/' + key + '_' + run + '.webp';
+        link.setAttribute('aria-label', 'Open original prompt for ' + subject.label + ', ' + label + ' run ' + run);
         img.alt = subject.name + ', original ' + label + ' generation ' + run;
       };
-      const button = choice(runs, run, show);
+      const button = choice(runs, run, () => {
+        runsByFormat[key] = run;
+        format = key;
+        accent = originalAccent;
+        show();
+        updatePrompt();
+      });
       button.setAttribute('aria-label', label + ' run ' + run);
-      if (run === '01') { select(runs, button); show(); }
+      if (run === runsByFormat[key]) { select(runs, button); show(); }
       else button.setAttribute('aria-pressed', 'false');
     }
     caption.append(title, runs);
-    figure.append(img, caption);
+    figure.append(link, caption);
     el('frames').append(figure);
   }
 }
@@ -75,6 +110,7 @@ function showFrames() {
 for (const item of subjects) {
   const button = choice(el('subjects'), item.label, () => {
     subject = item;
+    runsByFormat.json = runsByFormat.text = '01';
     showFrames();
     updatePrompt();
   });
@@ -85,6 +121,7 @@ for (const key of ['json','text']) {
     format = key;
     updatePrompt();
   });
+  button.dataset.format = key;
   button.setAttribute('aria-pressed', String(key === format));
 }
 el('accent').oninput = event => {

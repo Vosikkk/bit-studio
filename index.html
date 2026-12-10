@@ -5,14 +5,14 @@
 <meta name="theme-color" content="#101112"><title>bit. Studio — JSON vs Text</title>
 <link rel="stylesheet" href="styles.css">
 <script defer src="data/industrial.js"></script><script defer src="data/subjects.js"></script>
-<script defer src="js/prompts.js"></script><script defer src="js/studio.js"></script>
+<script defer src="data/exp-01-prompts.js"></script><script defer src="js/prompts.js"></script><script defer src="js/studio.js"></script>
 </head>
 <body>
 <header><a class="brand" href="#study">bit<span>.</span> <em>/ Studio</em></a><nav aria-label="Page sections"><a href="#compare">Compare</a><a href="#editor">Prompt editor</a><a class="source" href="https://github.com/Vosikkk/bit-studio">GitHub ↗</a></nav></header>
 <main>
 <section class="hero" id="study" aria-labelledby="study-title">
   <img id="cover" src="assets/S1_recorder/json_01.webp" alt="" fetchpriority="high">
-  <div class="hero-shade"></div>
+  <div class="hero-shade"></div><a href="#prompt" id="cover-link" aria-label="Open the original cover prompt"></a>
   <div class="hero-inner">
     <div class="exposure"><span id="cover-label"></span><div class="tabs" id="cover-formats" role="group" aria-label="Cover image format"></div></div>
     <div class="hero-copy"><p class="eyebrow">EXP–01 &nbsp;/&nbsp; IMAGE STUDY</p><h1 id="study-title">JSON vs Text<span>.</span></h1>
@@ -22,8 +22,8 @@
     <div class="subject"><h2>Subject</h2><div id="subjects" class="tabs" role="group" aria-label="Subject"></div></div>
   </div>
 </section>
-<section class="comparison" id="compare" aria-labelledby="subject-name"><p class="eyebrow">01 &nbsp;/&nbsp; Frame comparison</p><h2 id="subject-name"></h2><p class="guide">Select a run under each frame to compare the original generations.</p><div class="pair" id="frames"></div></section>
+<section class="comparison" id="compare" aria-labelledby="subject-name"><p class="eyebrow">01 &nbsp;/&nbsp; Frame comparison</p><h2 id="subject-name"></h2><p class="guide">Select a run to compare frames. Click a frame to inspect its original prompt.</p><div class="pair" id="frames"></div></section>
 <section id="editor" class="workbench"><aside><p class="eyebrow">02 &nbsp;/&nbsp; Visual style DNA</p><h2>Industrial Studio<span>.</span></h2><dl><dt>Camera</dt><dd>85mm macro · f/4 · 30°</dd><dt>Lighting</dt><dd>Upper-left softbox · 5200K</dd><dt>Materials</dt><dd>Anodized aluminum, brushed titanium</dd></dl><div class="accent-title"><label for="accent">Accent color</label><button id="reset">Reset</button></div><div class="color"><input type="color" id="accent" value="#ff3b26"><output for="accent" id="hex"></output></div><p class="note">Accent edits apply to your prompt. The frames above are the original exposures.</p></aside>
-<section class="export"><p class="eyebrow">03 &nbsp;/&nbsp; Output</p><h2>Prompt editor<span>.</span></h2><div class="toolbar"><div id="formats" class="tabs" role="group" aria-label="Prompt format"></div><span id="status" role="status"></span><button id="copy">Copy prompt</button></div><textarea id="prompt" aria-label="Current prompt" readonly spellcheck="false"></textarea></section></section>
+<section class="export"><p class="eyebrow"><span id="provenance" aria-live="polite"></span></p><h2>Prompt editor<span>.</span></h2><div class="toolbar"><div id="formats" class="tabs" role="group" aria-label="Prompt format"></div><span id="status" role="status"></span><button id="copy">Copy prompt</button></div><textarea id="prompt" aria-describedby="provenance" aria-label="Current prompt" readonly spellcheck="false"></textarea></section></section>
 </main>
 </body></html>

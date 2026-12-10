@@ -29,6 +29,15 @@ function validatePreset(preset) {
   return preset;
 }
 
+function downloadJSON(data, filename) {
+  const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(file);
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
 function initEditor(change) {
   const values = { ...defaults };
   const locks = new Set();
@@ -48,6 +57,7 @@ function initEditor(change) {
     change();
     if (selector.value === 'custom') el('object').focus();
   };
+  el('preset-name').oninput = change;
   el('object').oninput = el('details').oninput = change;
 
   for (const [group, fields] of Object.entries(fieldGroups)) {
@@ -80,6 +90,7 @@ function initEditor(change) {
         if (lock.checked) locks.add(key);
         else locks.delete(key);
         input.disabled = lock.checked;
+        change();
       };
       lockLabel.append(lock, ' Lock');
       row.append(name, lockLabel, input);
@@ -121,12 +132,7 @@ function initEditor(change) {
   };
   el('download').onclick = () => {
     try {
-      const file = new Blob([JSON.stringify(snapshot(), null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(file);
-      a.download = 'bit-studio-preset.json';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      downloadJSON(snapshot(), 'bit-studio-preset.json');
     } catch { feedback('Complete the style fields before exporting.'); }
   };
   el('import').onchange = async event => {
@@ -137,7 +143,7 @@ function initEditor(change) {
     input.value = '';
   };
   listPresets();
-  return () => {
+  function build() {
     const subject = subjects.find(item => item.id === selector.value) ?? {
       object: el('object').value.trim(), key_details: el('details').value.split('\n').map(s => s.trim()).filter(Boolean)
     };
@@ -150,5 +156,32 @@ function initEditor(change) {
       else style[group] = key === 'constraints' ? value.split('\n').map(s => s.trim()).filter(Boolean) : value;
     }
     return buildPrompt(subject, values.accent.toUpperCase(), style);
-  };
+  }
+  function snapshotDraft() {
+    return {
+      subject: { id: selector.value, object: el('object').value, details: el('details').value },
+      style: { name: el('preset-name').value, values: { ...values }, locks: [...locks] }
+    };
+  }
+  function restore({ subject, style }) {
+    if (!(subject?.id === 'custom' || subjects.some(item => item.id === subject?.id))
+        || typeof subject.object !== 'string' || typeof subject.details !== 'string'
+        || typeof style?.name !== 'string' || !fieldKeys.every(key => typeof style.values?.[key] === 'string')
+        || !/^#[\da-f]{6}$/i.test(style.values.accent)
+        || !Array.isArray(style.locks) || !style.locks.every(key => fieldKeys.includes(key))) {
+      throw Error('Invalid draft fields');
+    }
+    selector.value = subject.id;
+    el('custom-fields').hidden = subject.id !== 'custom';
+    el('object').value = subject.object;
+    el('details').value = subject.details;
+    el('preset-name').value = style.name;
+    locks.clear();
+    for (const key of fieldKeys) {
+      values[key] = inputs.get(key).value = style.values[key];
+      if (style.locks.includes(key)) locks.add(key);
+      lockInputs.get(key).checked = inputs.get(key).disabled = locks.has(key);
+    }
+  }
+  return { build, snapshot: snapshotDraft, restore };
 }

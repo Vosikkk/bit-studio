@@ -24,7 +24,7 @@ function select(group, active) {
 
 function updatePrompt() {
   const activeFormat = archiveMode ? format : draftFormat;
-  const draft = readDraft();
+  const draft = editor.build();
   const source = subject.label + ' / ' + format.toUpperCase() + ' / run ' + runsByFormat[format];
   el('provenance').textContent = archiveMode ? 'Original EXP–01 · ' + source : 'Your draft';
   el('resume').hidden = !archiveMode;
@@ -51,9 +51,16 @@ el('cover-link').onclick = event => {
 };
 
 let coverFormat = 'json';
+function setFrameSource(image, key, run) {
+  const stem = 'assets/' + subject.id + '/' + key + '_' + run;
+  image.srcset = [320, 640, 1024, 2048].map(width =>
+    stem + (width === 2048 ? '' : '-' + width) + '.webp ' + width + 'w'
+  ).join(', ');
+  image.src = stem + '-640.webp';
+}
 function updateCover() {
   const image = el('cover');
-  image.src = 'assets/' + subject.id + '/' + coverFormat + '_01.webp';
+  setFrameSource(image, coverFormat, '01');
   image.alt = subject.name + ', ' + coverFormat.toUpperCase() + ' run 01';
   el('cover-label').textContent = subject.label + ' / run 01';
 }
@@ -72,6 +79,9 @@ function showFrames() {
     const label = key === 'json' ? 'JSON' : 'Text';
     const figure = document.createElement('figure');
     const img = document.createElement('img');
+    img.loading = 'lazy';
+    img.sizes = 'auto, (min-width: 1560px) 710px, 46vw';
+    img.width = img.height = 2048;
     const link = document.createElement('a');
     link.href = '#prompt';
     link.onclick = event => {
@@ -88,7 +98,7 @@ function showFrames() {
     runs.setAttribute('aria-label', label + ' runs');
     for (const run of ['01','02','03']) {
       const show = () => {
-        img.src = 'assets/' + subject.id + '/' + key + '_' + run + '.webp';
+        setFrameSource(img, key, run);
         link.setAttribute('aria-label', 'Open original prompt for ' + subject.label + ', ' + label + ' run ' + run);
         img.alt = subject.name + ', original ' + label + ' generation ' + run;
       };
@@ -122,7 +132,10 @@ for (const item of subjects) {
 for (const key of ['json','text']) {
   const button = choice(el('formats'), key === 'json' ? 'JSON' : 'Text', () => {
     if (archiveMode) format = key;
-    else draftFormat = key;
+    else {
+      draftFormat = key;
+      saveDraft();
+    }
     updatePrompt();
   });
   button.dataset.format = key;
@@ -132,7 +145,48 @@ function resumeDraft() {
   archiveMode = false;
   updatePrompt();
 }
-const readDraft = initEditor(resumeDraft);
+const draftKey = 'bit.studio.draft.v1';
+const editor = initEditor(() => {
+  resumeDraft();
+  saveDraft();
+});
+function snapshotDraft() {
+  return { kind: 'bit.studio.draft', version: 1, format: draftFormat, ...editor.snapshot() };
+}
+function saveDraft() {
+  try {
+    localStorage.setItem(draftKey, JSON.stringify(snapshotDraft()));
+    el('draft-status').textContent = 'Draft saved in this browser.';
+  } catch {
+    el('draft-status').textContent = 'Local saving unavailable. Export your draft to keep it.';
+  }
+}
+function restoreDraft(data) {
+  if (data?.kind !== 'bit.studio.draft' || data.version !== 1 || !['json','text'].includes(data.format)) {
+    throw Error('Unsupported draft');
+  }
+  editor.restore(data);
+  draftFormat = data.format;
+  resumeDraft();
+}
+try {
+  const previous = localStorage.getItem(draftKey);
+  if (previous) {
+    restoreDraft(JSON.parse(previous));
+    el('draft-status').textContent = 'Saved draft restored.';
+  }
+} catch { el('draft-status').textContent = 'Could not restore the local draft.'; }
+el('draft-download').onclick = () => downloadJSON(snapshotDraft(), 'bit-studio-draft.json');
+el('draft-import').onchange = async event => {
+  const input = event.target;
+  try {
+    if (input.files[0]) {
+      restoreDraft(JSON.parse(await input.files[0].text()));
+      saveDraft();
+    }
+  } catch { el('draft-status').textContent = 'Could not import this draft. Choose a bit. Studio draft file.'; }
+  input.value = '';
+};
 el('resume').onclick = resumeDraft;
 el('copy').onclick = async () => {
   try {

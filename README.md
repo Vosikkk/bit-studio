@@ -6,7 +6,11 @@ Choose **My own subject**, describe the object, and optionally add one detail pe
 
 Edit palette and materials, lighting, camera or scene. A checked **Lock** protects that field from editing and from an applied preset. Save a named style in this browser, or export/import its values and locks as a JSON file. Saving again under the same name updates the local preset. Subject descriptions stay separate from preset files.
 
-The gallery contains the 18 EXP-01 frames. Clicking a frame opens its archived prompt. **Return to my draft** restores the current editing session, including its subject, format and style. Drafts last for the page session. Saved presets persist across visits when browser storage is available.
+The gallery contains the 18 EXP-01 frames. Clicking a frame opens its archived prompt. **Return to my draft** restores the current editing session, including its subject, format and style. The full draft autosaves in this browser, including unfinished fields, style locks, and format. Use **Export draft** and **Import draft JSON** to transfer the entire draft between devices. Style preset files remain reusable independently of the subject.
+
+## Responsive images
+
+Run `python3 scripts/build_webp.py` with cwebp 1.6.0 on PATH. It reads the original JPEGs and writes 320, 640, 1024 and 2048 px WebP versions at quality 82, method 6, without metadata. The cover is prioritized and comparison frames use native lazy loading. Analysis scripts always use the original JPEGs.
 
 ## Research
 

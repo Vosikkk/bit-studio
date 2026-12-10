@@ -24,6 +24,8 @@ From the repository root, run:
 python3 scripts/verify_exp01.py
 ```
 
+The [Verify EXP-01 workflow](https://github.com/Vosikkk/bit-studio/actions/workflows/verify-exp01.yml) runs this command on pushes and pull requests that change the experiment, prompt data or generator, verification script, or workflow. You can also run it manually from the Actions tab.
+
 Use Python with venv and pip, Node.js on PATH, and access to the pinned Python packages. The clean-clone audit used Python 3.15.2 and Node.js 26.7.0. The command creates a temporary environment, installs [the analysis dependencies](research/exp-01/requirements.txt), and runs the original research scripts. A successful run ends with `PASS`. A failed check returns a nonzero exit code. All generated files stay in the temporary directory.
 
 | Check | Clean-clone result at [a14c03b](https://github.com/Vosikkk/bit-studio/tree/a14c03b/research/exp-01) |

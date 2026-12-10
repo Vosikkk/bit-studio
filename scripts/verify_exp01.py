@@ -1,5 +1,6 @@
 """Reproduce the EXP-01 prompt and CSV checks in a disposable environment."""
 import csv
+from decimal import Decimal, InvalidOperation
 import os
 from pathlib import Path
 import shutil
@@ -17,6 +18,33 @@ DERIVED = (
     "composition_pairs.csv",
     "composition_summary.csv",
 )
+
+
+def describe_difference(reference, output):
+    if not output.exists():
+        return "missing output"
+    with reference.open(newline="") as left, output.open(newline="") as right:
+        expected, actual = list(csv.reader(left)), list(csv.reader(right))
+    if len(expected) != len(actual) or expected[0] != actual[0]:
+        return "different row count or header"
+    changed = nonnumeric = 0
+    maximum = Decimal(0)
+    example = ""
+    for line, (before, after) in enumerate(zip(expected[1:], actual[1:]), 2):
+        if len(before) != len(after):
+            return f"different column count on line {line}"
+        for field, x, y in zip(expected[0], before, after):
+            if x == y:
+                continue
+            changed += 1
+            try:
+                delta = abs(Decimal(x) - Decimal(y))
+                if delta > maximum:
+                    maximum = delta
+                    example = f" (line {line}, {field}: {x} vs {y})"
+            except InvalidOperation:
+                nonnumeric += 1
+    return f"{changed} changed cells, {nonnumeric} nonnumeric, max absolute delta {maximum}{example}"
 
 
 def verify(work):
@@ -58,6 +86,7 @@ def verify(work):
         if output.is_file() and output.read_bytes() == (STUDY / "results" / name).read_bytes():
             print(f"MATCH  {name}")
         else:
+            print(f"DIFF   {name}: {describe_difference(STUDY / 'results' / name, output)}")
             mismatches.append(name)
     if mismatches:
         raise SystemExit("Missing or different CSV: " + ", ".join(mismatches))

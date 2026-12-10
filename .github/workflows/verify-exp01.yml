@@ -18,7 +18,7 @@ permissions:
 jobs:
   verify:
     name: Six prompts and five derived CSVs
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
